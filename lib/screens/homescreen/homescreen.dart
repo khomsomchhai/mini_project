@@ -47,6 +47,22 @@ class _HomescreenState extends State<Homescreen> {
     super.initState();
     loadBookmark();
   }
+
+  
+/// Returns HTTP headers only for the domain that blocks unknown clients.
+/// Replace 'problem-domain.com' with the real host of the failing image.
+Map<String, String>? _headersForUrl(String url) {
+  if (url.contains('problem-domain.com')) {
+    return const {
+      'User-Agent':
+          'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36',
+      // If their CDN requires a Referer, uncomment and set to their site:
+      // 'Referer': 'https://problem-domain.com',
+    };
+  }
+  return null;
+}
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -60,7 +76,7 @@ class _HomescreenState extends State<Homescreen> {
                 _buildHeader(),
                 SizedBox(height: 20,),
                 Text(
-                  "GOOD\nAFTERNOON!",
+                  "GOOD\nMORNING!",
                   style: GoogleFonts.spaceGrotesk(
                     fontSize: 50,
                     fontWeight: FontWeight.w500,
@@ -152,117 +168,233 @@ class _HomescreenState extends State<Homescreen> {
 
   }
 
-  Expanded _buildProductItem(BuildContext context, ProductModel productData, int index) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Container(
-              height: 290,
-              width: double.infinity,
-              clipBehavior: Clip.antiAliasWithSaveLayer,
-              decoration: BoxDecoration(
-                color: Color(0xffebebeb),
-                borderRadius: BorderRadius.circular(20)
-              ),
-              child: Stack(
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.detailScreen,
-                        arguments: productData,
-                      );
-                    },
-                    child: CachedNetworkImage(
-                      memCacheWidth: 400,
-                      memCacheHeight: 400,
-                      imageUrl: productData.thumbnail,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) {
-                        return Shimmer.fromColors(
-                          baseColor: Color(0xffebebeb), 
-                          highlightColor: Colors.grey,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Color(0xffebebeb)
-                            ),
-                          ), 
-                          
-                        );
-                      },
-                    ),
-                  ),
-                  Positioned(
-                    left: 15,
-                    top: 15,
-                    child: Container(
-                      width: 40,
-                      height: 17,
-                      decoration: BoxDecoration(
-                        color: Colors.red,
-                        borderRadius: BorderRadius.circular(10)
-                      ),
-                      child: Center(
-                        child: Text(
-                          "${productData.discountPercentage.toString()}%",
-                          style: GoogleFonts.spaceGrotesk(
-                            fontSize: 10,
-                            color: Colors.white,
-                            
-                          ),
-                        ),
-                      ),
-                    ),
+  // Widget _buildProductItem(BuildContext context, ProductModel productData, int index) {
+  //   return Expanded(
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         Expanded(
+  //           child: Container(
+  //             height: 290,
+  //             width: double.infinity,
+  //             clipBehavior: Clip.antiAliasWithSaveLayer,
+  //             decoration: BoxDecoration(
+  //               color: Color(0xffebebeb),
+  //               borderRadius: BorderRadius.circular(20)
+  //             ),
+  //             child: Stack(
+  //               children: [
+  //                 GestureDetector(
+  //                   onTap: () {
+  //                     Navigator.pushNamed(
+  //                       context,
+  //                       AppRoutes.detailScreen,
+  //                       arguments: productData,
+  //                     );
+  //                   },
                     
+  //                   child: CachedNetworkImage(
+  //                     maxWidthDiskCache: 600,
+  //                     maxHeightDiskCache: 600,
+  //                     memCacheWidth: 300,
+  //                     memCacheHeight: 300,
+  //                     imageUrl: productData.thumbnail,
+  //                     fit: BoxFit.cover,
+  //                     placeholder: (context, url) {
+  //                       return Shimmer.fromColors(
+  //                         baseColor: Color(0xffebebeb), 
+  //                         highlightColor: Colors.grey,
+  //                         child: Container(
+  //                           decoration: BoxDecoration(
+  //                             color: Color(0xffebebeb)
+  //                           ),
+  //                         ), 
+                          
+  //                       );
+  //                     },
+  //                   ),
+  //                 ),
+  //                 Positioned(
+  //                   left: 15,
+  //                   top: 15,
+  //                   child: Container(
+  //                     width: 40,
+  //                     height: 17,
+  //                     decoration: BoxDecoration(
+  //                       color: Colors.red,
+  //                       borderRadius: BorderRadius.circular(10)
+  //                     ),
+  //                     child: Center(
+  //                       child: Text(
+  //                         "${productData.discountPercentage.toString()}%",
+  //                         style: GoogleFonts.spaceGrotesk(
+  //                           fontSize: 10,
+  //                           color: Colors.white,
+                            
+  //                         ),
+  //                       ),
+  //                     ),
+  //                   ),
+                    
+  //                 ),
+  //                 Positioned(
+  //                   top: 10,
+  //                   right: 10,
+  //                   child: Bounceable(
+  //                     scaleFactor: 0.5,
+  //                     onTap: () {
+  //                       toggleBookmark(index);
+  //                       debugPrint("index : $index");
+  //                     },
+  //                     child: Icon(storedItem.contains("bookmark_$index")? Icons.bookmark: Icons.bookmark_outline)
+  //                   )
+  //                 )
+  //               ],
+  //             ),
+  //           ),
+  //         ),
+  //         Text(
+  //           productData.brand,
+  //           maxLines: 1,
+  //           style: GoogleFonts.spaceGrotesk(
+  //             fontSize: 14,
+  //             fontWeight: FontWeight.w500
+  //           ),
+  //         ),
+  //         Text(
+  //           productData.title,
+  //           maxLines: 1,
+  //           style: GoogleFonts.spaceGrotesk(
+  //             fontSize: 17,
+  //             fontWeight: FontWeight.w700
+  //           ),
+  //         ),
+  //         Text(
+  //           "Price: \$${productData.price}USD",
+  //           maxLines: 1,
+  //           style: GoogleFonts.spaceGrotesk(
+  //             fontSize: 14,
+  //             fontWeight: FontWeight.w500
+  //           ),
+  //         ),
+  //         SizedBox(height: 20,),
+  //       ],
+  //     ),
+  //   );
+  // }
+  
+Widget _buildProductItem(BuildContext context, ProductModel productData, int index) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AspectRatio(
+        aspectRatio: 1, // keeps tiles consistent in GridView
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: const Color(0xffebebeb),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Stack(
+            children: [
+              GestureDetector(
+                onTap: () {
+                  Navigator.pushNamed(
+                    context,
+                    AppRoutes.detailScreen,
+                    arguments: productData,
+                  );
+                },
+                child: CachedNetworkImage(
+                  imageUrl: productData.thumbnail,
+                  httpHeaders: _headersForUrl(productData.thumbnail),
+                  memCacheWidth: 400,
+                  memCacheHeight: 400,
+                  fit: BoxFit.cover,
+                  placeholder: (context, url) => Shimmer.fromColors(
+                    baseColor: const Color(0xffebebeb),
+                    highlightColor: Colors.grey,
+                    child: Container(color: const Color(0xffebebeb)),
                   ),
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: Bounceable(
-                      scaleFactor: 0.5,
-                      onTap: () {
-                        toggleBookmark(index);
-                        debugPrint("index : $index");
-                      },
-                      child: Icon(storedItem.contains("bookmark_$index")? Icons.bookmark: Icons.bookmark_outline)
-                    )
-                  )
-                ],
+                  errorWidget: (context, url, error) {
+                    debugPrint('Image error for $url -> $error');
+                    return const Center(
+                      child: Icon(Icons.broken_image, color: Colors.red),
+                    );
+                  },
+                ),
               ),
-            ),
+              Positioned(
+                left: 15,
+                top: 15,
+                child: Container(
+                  width: 40,
+                  height: 17,
+                  decoration: BoxDecoration(
+                    color: Colors.red,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Center(
+                    child: Text(
+                      "${productData.discountPercentage}%",
+                      style: GoogleFonts.spaceGrotesk(
+                        fontSize: 10,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Bounceable(
+                  scaleFactor: 0.5,
+                  onTap: () => toggleBookmark(index),
+                  child: Icon(
+                    storedItem.contains("bookmark_$index")
+                        ? Icons.bookmark
+                        : Icons.bookmark_outline,
+                  ),
+                ),
+              ),
+            ],
           ),
-          Text(
-            productData.brand,
-            maxLines: 1,
-            style: GoogleFonts.spaceGrotesk(
-              fontSize: 14,
-              fontWeight: FontWeight.w500
-            ),
-          ),
-          Text(
-            productData.title,
-            maxLines: 1,
-            style: GoogleFonts.spaceGrotesk(
-              fontSize: 17,
-              fontWeight: FontWeight.w700
-            ),
-          ),
-          Text(
-            "Price: \$${productData.price}USD",
-            maxLines: 1,
-            style: GoogleFonts.spaceGrotesk(
-              fontSize: 14,
-              fontWeight: FontWeight.w500
-            ),
-          ),
-          SizedBox(height: 20,),
-        ],
+        ),
       ),
-    );
-  }
+      const SizedBox(height: 8),
+      Text(
+        productData.brand,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.spaceGrotesk(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      Text(
+        productData.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.spaceGrotesk(
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      Text(
+        "Price: \$${productData.price} USD",
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.spaceGrotesk(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      const SizedBox(height: 12),
+    ],
+  );
+}
+
   Widget _buildCategories(){
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
